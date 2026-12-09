@@ -174,7 +174,7 @@ Die Übergabe eines BHKNZ über `AdditionalCredentials` ist für die Authentifiz
 
 - `createWithUsernamePassword` für Benutzername und Passwort,
 - `createWithUsernamePasswordBhknz` für Benutzername, Passwort und BHKNZ, sowie
-- `createWithBhknz` nur für das BHKNZ.
+- `createWithBhknz` nur für das BHKNZ (deprecated, da ein BHKNZ beim _Client Credentials_ Flow ignoriert wird).
 
 Die Klasse bietet zudem Prüfmethoden wie `hasUsernamePassword` und `hasBhknz`, um die Verfügbarkeit bestimmter Credentials zu ermitteln.
 
