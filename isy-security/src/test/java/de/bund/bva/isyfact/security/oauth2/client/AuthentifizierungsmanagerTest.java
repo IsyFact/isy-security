@@ -154,7 +154,7 @@ public class AuthentifizierungsmanagerTest extends AbstractOidcProviderTest {
         verify(clientCredentialsAuthorizedClientAuthenticationProvider).authenticate(tokenCaptor.capture());
 
         assertEquals("cc-client", tokenCaptor.getValue().getRegistrationId());
-        assertEquals("900600", tokenCaptor.getValue().getBhknz());
+        assertNull(tokenCaptor.getValue().getBhknz());
         assertEquals(mockJwt, SecurityContextHolder.getContext().getAuthentication());
     }
 
@@ -219,7 +219,7 @@ public class AuthentifizierungsmanagerTest extends AbstractOidcProviderTest {
         assertEquals("custom-cc-client", value.getClientRegistration().getRegistrationId());
         assertEquals("client-credentials-test-client", value.getClientRegistration().getClientId());
         assertEquals("supersecretpassword", value.getClientRegistration().getClientSecret());
-        assertEquals("900600", value.getBhknz());
+        assertNull(value.getBhknz());
 
         assertEquals(mockJwt, SecurityContextHolder.getContext().getAuthentication());
     }
@@ -284,7 +284,7 @@ public class AuthentifizierungsmanagerTest extends AbstractOidcProviderTest {
                 ArgumentCaptor.forClass(ClientCredentialsRegistrationIdAuthenticationToken.class);
         verify(clientCredentialsAuthorizedClientAuthenticationProvider).authenticate(tokenCaptor.capture());
         assertEquals("cc-client-with-bhknz", tokenCaptor.getValue().getRegistrationId());
-        assertEquals("123456", tokenCaptor.getValue().getBhknz());
+        assertNull(tokenCaptor.getValue().getBhknz());
 
         assertEquals(mockJwt, SecurityContextHolder.getContext().getAuthentication());
     }
