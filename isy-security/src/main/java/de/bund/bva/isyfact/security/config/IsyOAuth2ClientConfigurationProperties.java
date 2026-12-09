@@ -3,6 +3,8 @@ package de.bund.bva.isyfact.security.config;
 import java.util.HashMap;
 import java.util.Map;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.InitializingBean;
 import org.springframework.boot.security.oauth2.client.autoconfigure.OAuth2ClientProperties;
 import org.springframework.lang.Nullable;
@@ -15,6 +17,9 @@ import org.springframework.validation.annotation.Validated;
  */
 @Validated
 public class IsyOAuth2ClientConfigurationProperties implements InitializingBean {
+
+    /** Logger. */
+    private static final Logger LOG = LoggerFactory.getLogger(IsyOAuth2ClientConfigurationProperties.class);
 
     /** Spring's OAuth 2.0 client properties for validating registration IDs. */
     @Nullable
@@ -68,11 +73,28 @@ public class IsyOAuth2ClientConfigurationProperties implements InitializingBean 
             });
         }
 
-        getRegistration().values().stream().filter(value -> value.getBhknz() != null).findAny().ifPresent(_ -> {
-            if (!StringUtils.hasText(getDefaultCertificateOu())) {
+        getRegistration().forEach((registrationId, value) -> {
+            if (value.getBhknz() == null) {
+                return;
+            }
+            if (!isPasswordGrant(registrationId)) {
+                LOG.warn("The configured BHKNZ is ignored for client with registrationId: {}.", registrationId);
+            } else if (!StringUtils.hasText(getDefaultCertificateOu())) {
                 throw new IllegalStateException("Default certificate OU must not be empty when any BHKNZ is set.");
             }
         });
+    }
+
+    /**
+     * Checks whether the Spring client registration with the given ID uses the password grant type.
+     *
+     * @param registrationId the client registration ID
+     * @return true if the grant type is password, otherwise false
+     */
+    private boolean isPasswordGrant(String registrationId) {
+        OAuth2ClientProperties.Registration springRegistration = springOAuth2ClientProperties == null
+                ? null : springOAuth2ClientProperties.getRegistration().get(registrationId);
+        return springRegistration != null && "password".equals(springRegistration.getAuthorizationGrantType());
     }
 
     /**
@@ -89,7 +111,7 @@ public class IsyOAuth2ClientConfigurationProperties implements InitializingBean 
         @Nullable
         private String password;
 
-        /** The BHKNZ to send as part of the authentication request (optional). */
+        /** The BHKNZ to send as part of the authentication request (optional, only for grant type password). */
         @Nullable
         private String bhknz;
 

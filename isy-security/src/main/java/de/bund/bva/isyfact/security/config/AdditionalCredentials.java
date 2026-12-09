@@ -6,6 +6,7 @@ import org.springframework.util.Assert;
 /**
  * Builder class for additional authentication data that can be used for authentication with an OAuth 2.0 client.
  * Can create combinations of bhknz, username + password and username + password + bhknz.
+ * The bhknz is ignored for the Client Credentials flow.
  */
 public final class AdditionalCredentials {
 
@@ -60,7 +61,9 @@ public final class AdditionalCredentials {
      *
      * @param bhknz the BHKNZ to be sent as part of the authentication request
      * @return a new AdditionalCredentials instance
+     * @deprecated the bhknz is ignored for the Client Credentials flow
      */
+    @Deprecated
     public static AdditionalCredentials createWithBhknz(String bhknz) {
         Assert.notNull(bhknz, "bhknz cannot be null");
         return new AdditionalCredentials(null, null, bhknz);
