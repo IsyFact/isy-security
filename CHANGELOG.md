@@ -17,7 +17,7 @@ des BHKNZ bei der Authentifizierung direkt im IAM-Service verwalteter Clients
 
 #### Features
 
-- keine
+- `IFS-5827` Implementierung der Nicht-Auswertung des BHKNZ bei Clients gemäß StB-ADR058
 
 #### Bug-Fixes
 

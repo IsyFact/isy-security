@@ -230,14 +230,27 @@ public class IsySecurityAutoConfigurationTest extends AbstractOidcProviderTest {
     }
 
     @Test
-    public void testContextFailsIfBhknzSetButNotOu() {
+    public void testContextFailsIfBhknzSetButNotOuForPasswordGrant() {
         contextRunner
                 .withPropertyValues(
                         "spring.security.oauth2.client.provider.test.issuer-uri=http://localhost:9095/auth/realms/testrealm",
                         "spring.security.oauth2.client.registration.test.client-id=testclient",
+                        "spring.security.oauth2.client.registration.test.authorization-grant-type=password",
                         "isy.security.oauth2.client.registration.test.bhknz=123456"
                 ).withConfiguration(AutoConfigurations.of(OAuth2ClientAutoConfiguration.class))
                 .run(context -> assertThat(context).hasFailed());
+    }
+
+    @Test
+    public void testContextStartsIfBhknzSetButNotOuForClientCredentialsGrant() {
+        contextRunner
+                .withPropertyValues(
+                        "spring.security.oauth2.client.provider.test.issuer-uri=http://localhost:9095/auth/realms/testrealm",
+                        "spring.security.oauth2.client.registration.test.client-id=testclient",
+                        "spring.security.oauth2.client.registration.test.authorization-grant-type=client_credentials",
+                        "isy.security.oauth2.client.registration.test.bhknz=123456"
+                ).withConfiguration(AutoConfigurations.of(OAuth2ClientAutoConfiguration.class))
+                .run(context -> assertThat(context).hasNotFailed());
     }
 
     @Test

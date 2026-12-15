@@ -12,6 +12,8 @@ import org.ehcache.config.builders.CacheManagerBuilder;
 import org.ehcache.config.builders.ExpiryPolicyBuilder;
 import org.ehcache.config.builders.ResourcePoolsBuilder;
 import org.jspecify.annotations.Nullable;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.DisposableBean;
 import org.springframework.security.authentication.AuthenticationProvider;
 import org.springframework.security.authentication.BadCredentialsException;
@@ -50,6 +52,9 @@ import de.bund.bva.isyfact.security.oauth2.util.IsySecurityTokenUtil;
  * credentials like username, password and bhknz.
  */
 public class IsyOAuth2Authentifizierungsmanager implements Authentifizierungsmanager, DisposableBean {
+
+    /** Logger. */
+    private static final Logger LOG = LoggerFactory.getLogger(IsyOAuth2Authentifizierungsmanager.class);
 
     /**
      * Authorization grant type for the OAuth2 Resource Owner Password Credentials (ROPC) flow.
@@ -199,13 +204,13 @@ public class IsyOAuth2Authentifizierungsmanager implements Authentifizierungsman
         AdditionalRegistrationProperties props = isyOAuth2ClientProps.getRegistration().get(clientRegistration.getRegistrationId());
         String bhknz = null;
         if (props != null) {
-            // the BHKNZ is optional but can be set for CC or ROPC
+            // the BHKNZ is optional and only used for ROPC
             bhknz = props.getBhknz();
         }
 
         AuthorizationGrantType grantType = clientRegistration.getAuthorizationGrantType();
         if (AuthorizationGrantType.CLIENT_CREDENTIALS.equals(grantType)) {
-            return new ClientCredentialsRegistrationIdAuthenticationToken(oauth2ClientRegistrationId, bhknz);
+            return new ClientCredentialsRegistrationIdAuthenticationToken(oauth2ClientRegistrationId, null);
         } else if (PASSWORD.equals(grantType)) {
             // ROPC requires the username and password to be set in the additional properties
             if (props != null && props.getUsername() != null && props.getPassword() != null) {
@@ -251,7 +256,10 @@ public class IsyOAuth2Authentifizierungsmanager implements Authentifizierungsman
             if (credentials.hasUsernamePassword()) {
                 throw new IllegalArgumentException("The AuthorizationGrantType '" + grantType.getValue() + "' incorrectly contains credentials.");
             } else {
-                return new ClientCredentialsRegistrationIdAuthenticationToken(oauth2ClientRegistrationId, credentials.getBhknz());
+                if (credentials.hasBhknz()) {
+                    LOG.warn("The BHKNZ is ignored for the client credentials flow of client with registrationId: {}.", oauth2ClientRegistrationId);
+                }
+                return new ClientCredentialsRegistrationIdAuthenticationToken(oauth2ClientRegistrationId, null);
             }
         } else if (PASSWORD.equals(grantType)) {
             if (!credentials.hasUsernamePassword()) {
@@ -344,7 +352,11 @@ public class IsyOAuth2Authentifizierungsmanager implements Authentifizierungsman
         AuthorizationGrantType grantType = clientRegistration.getAuthorizationGrantType();
 
         if (AuthorizationGrantType.CLIENT_CREDENTIALS.equals(grantType)) {
-            unauthenticatedToken = new ClientCredentialsClientRegistrationAuthenticationToken(clientRegistration, credentials.getBhknz());
+            if (credentials.hasBhknz()) {
+                LOG.warn("The BHKNZ is ignored for the client credentials flow of client with registrationId: {}.",
+                        clientRegistration.getRegistrationId());
+            }
+            unauthenticatedToken = new ClientCredentialsClientRegistrationAuthenticationToken(clientRegistration, null);
         } else if (PASSWORD.equals(grantType)) {
             if (credentials.hasUsernamePassword()) {
                 validateBhknzUsable(credentials.getBhknz(), clientRegistration.getRegistrationId());

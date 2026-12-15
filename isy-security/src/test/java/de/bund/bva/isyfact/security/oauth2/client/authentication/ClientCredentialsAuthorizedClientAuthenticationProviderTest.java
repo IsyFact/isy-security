@@ -1,5 +1,7 @@
 package de.bund.bva.isyfact.security.oauth2.client.authentication;
 
+import static com.github.tomakehurst.wiremock.client.WireMock.absent;
+import static com.github.tomakehurst.wiremock.client.WireMock.notContaining;
 import static com.github.tomakehurst.wiremock.client.WireMock.postRequestedFor;
 import static com.github.tomakehurst.wiremock.client.WireMock.resetAllRequests;
 import static com.github.tomakehurst.wiremock.client.WireMock.urlEqualTo;
@@ -71,6 +73,16 @@ public class ClientCredentialsAuthorizedClientAuthenticationProviderTest extends
         // reauth and verify that no new token was fetched because the authorized client was reused
         authenticationProvider.authenticate(new ClientCredentialsRegistrationIdAuthenticationToken("cc-client", null));
         verify(0, postRequestedFor(urlEqualTo(ISSUER_PATH + "/protocol/openid-connect/token")));
+    }
+
+    @Test
+    public void shouldNotTransmitBhknz() {
+        resetAllRequests();
+        authenticationProvider.authenticate(new ClientCredentialsRegistrationIdAuthenticationToken("cc-client-with-bhknz", "123456"));
+
+        verify(1, postRequestedFor(urlEqualTo(ISSUER_PATH + "/protocol/openid-connect/token"))
+                .withHeader("x-client-cert-bhknz", absent())
+                .withRequestBody(notContaining("123456")));
     }
 
     @Test

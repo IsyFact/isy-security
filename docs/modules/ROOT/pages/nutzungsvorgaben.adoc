@@ -67,7 +67,7 @@ Dieser Wert ist als Standardwert durch eine Implementierung in Spring Security v
 
 `void authentifiziere(String oauth2ClientRegistrationId, AdditionalCredentials credentials)`::
 Authentifiziert einen OAuth 2.0 Client anhand seiner Client-Registration-ID mit zusätzlichen dynamischen Authentifizierungsdaten. Unterstützt:
-* `client_credentials`-GrantType: Hier kann ein BHKNZ über die AdditionalCredentials übergeben werden.
+* `client_credentials`-GrantType: Ein über die AdditionalCredentials übergebenes BHKNZ wird ignoriert.
 * `password`-GrantType: Hier können Benutzername und Passwort, sowie optional das BHKNZ übergeben werden. Diese Authentifizierungsdaten werden anstelle der eventuell in der Konfiguration hinterlegten Werte verwendet.
 
 `void authentifiziere(ClientRegistration clientRegistration)`::
@@ -76,7 +76,7 @@ Authentifiziert einen OAuth 2.0 Client anhand des übergebenen ClientRegistratio
 
 `void authentifiziere(ClientRegistration clientRegistration, AdditionalCredentials credentials)`::
 Authentifiziert einen OAuth 2.0 Client anhand des übergebenen ClientRegistration-Objektes mit zusätzlichen dynamischen Authentifizierungsdaten. Unterstützt:
-* `client_credentials`-GrantType: Hier kann ein BHKNZ über die AdditionalCredentials übergeben werden.
+* `client_credentials`-GrantType: Ein über die AdditionalCredentials übergebenes BHKNZ wird ignoriert.
 * `password`-GrantType: Hier *müssen* Benutzername und Passwort in den AdditionalCredentials enthalten sein, da sie nicht aus der Konfiguration geladen werden können.
 
 .Verwendung der Authentifizierungsverfahren
@@ -93,10 +93,6 @@ ClientRegistration clientCredentialsRegistration = ClientRegistration.withRegist
 
 //Einfache Authentifizierung mit ClientRegistration
 authentifizierungsmanager.authentifiziere(clientCredentialsRegistration);
-
-//Einfache Authentifizierung mit ClientRegistration inkl. BHKNZ
-AdditionalCredentials credentialsWithBhknz = AdditionalCredentials.createWithBhknz("123456");
-authentifizierungsmanager.authentifiziere(clientCredentialsRegistration, credentialsWithBhknz);
 
 //Resource Owner Password Credentials Flow Beispiel
 ClientRegistration passwordFlowRegistration = ClientRegistration.withRegistrationId("sgw-service")
@@ -210,10 +206,10 @@ Zugangsdaten für technische Nutzer zur Authentifizierung von Tasks und Batches 
 |isy.security.oauth2.client.registration._<registrationId>_.username |String | null | Benutzername für Grant-Type `password`.
 |isy.security.oauth2.client.registration._<registrationId>_.password |String | null | Benutzerpassword für Grant-Type `password`.
 |isy.security.oauth2.client.registration._<registrationId>_.bhknz |String | null | Behördenkennzeichen für Grant-Type `password`. (optional)
-|isy.security.oauth2.client.bhknz-header-name |String | x-client-cert-bhknz |Konfigurierbarer Headername für Zwei-Faktor-Authentifizierung.
-|isy.security.oauth2.client.default-certificate-ou |String | null | Organisational Unit, die in Verbindung mit bhknz verwendet wird, um den Wert für bhknz-header-name zu bilden.
+|isy.security.oauth2.client.bhknz-header-name |String | x-client-cert-bhknz |Konfigurierbarer Headername zur Übertragung des BHKNZ beim Grant-Type `password`.
+|isy.security.oauth2.client.default-certificate-ou |String | null | Organisational Unit, die beim Grant-Type `password` in Verbindung mit bhknz verwendet wird, um den Wert für bhknz-header-name zu bilden.
 
-(Muss gesetzt werden, wenn eine `registration` mit `bhknz` konfiguriert ist)
+(Muss gesetzt werden, wenn eine `registration` mit Grant-Type `password` und `bhknz` konfiguriert ist)
 |===
 
 

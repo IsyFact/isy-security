@@ -1,5 +1,11 @@
 package de.bund.bva.isyfact.security.oauth2.client.authentication;
 
+import static com.github.tomakehurst.wiremock.client.WireMock.absent;
+import static com.github.tomakehurst.wiremock.client.WireMock.notContaining;
+import static com.github.tomakehurst.wiremock.client.WireMock.postRequestedFor;
+import static com.github.tomakehurst.wiremock.client.WireMock.resetAllRequests;
+import static com.github.tomakehurst.wiremock.client.WireMock.urlEqualTo;
+import static com.github.tomakehurst.wiremock.client.WireMock.verify;
 import static de.bund.bva.isyfact.security.test.oidcprovider.EmbeddedOidcProviderStub.DEFAULT_ROLES_CLAIM_NAME;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -92,6 +98,23 @@ public class ClientCredentialsClientRegistrationAuthenticationProviderTest exten
                 .collect(Collectors.toList());
         assertThat(grantedAuthorityNames).containsExactlyInAnyOrder("PRIV_Recht_A", "FACTOR_BEARER");
         assertThat((List<String>) jwtAuth.getTokenAttributes().get(DEFAULT_ROLES_CLAIM_NAME)).containsOnly("Rolle_A");
+    }
+
+    @Test
+    public void shouldNotTransmitBhknz() {
+        ClientRegistration clientRegistration = ClientRegistration.withRegistrationId("dummy-unused")
+                .tokenUri("http://localhost:9095/auth/realms/testrealm/protocol/openid-connect/token")
+                .jwkSetUri("http://localhost:9095/auth/realms/testrealm/protocol/openid-connect/certs")
+                .clientId("client-credentials-test-client")
+                .clientSecret("supersecretpassword")
+                .authorizationGrantType(AuthorizationGrantType.CLIENT_CREDENTIALS)
+                .build();
+        resetAllRequests();
+        authenticationProvider.authenticate(new ClientCredentialsClientRegistrationAuthenticationToken(clientRegistration, "123456"));
+
+        verify(1, postRequestedFor(urlEqualTo(ISSUER_PATH + "/protocol/openid-connect/token"))
+                .withHeader("x-client-cert-bhknz", absent())
+                .withRequestBody(notContaining("123456")));
     }
 
     @Test
