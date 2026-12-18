@@ -19,7 +19,7 @@
         <maven.compiler.target>25</maven.compiler.target>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
 
-        <wiremock-standalone.version>3.13.2</wiremock-standalone.version>
+        <wiremock-standalone.version>3.13.3</wiremock-standalone.version>
     </properties>
 
     <dependencies>
